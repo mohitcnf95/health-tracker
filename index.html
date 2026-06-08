@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Indian Diet Tracker</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --bg: #f7f9fc;
+            --card-bg: #ffffff;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+            --border: #dfe6e9;
+            --pro: #00b894;
+            --car: #0984e3;
+            --fat: #fdcb6e;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg); margin: 0; padding: 0; color: var(--text-dark); }
+        .app-container { max-width: 600px; margin: 0 auto; min-height: 100vh; background: var(--bg); box-shadow: 0 0 20px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        
+        /* Headers */
+        .header { background: linear-gradient(135deg, var(--primary), #ff8e53); color: white; padding: 20px; text-align: center; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { margin: 0; font-size: 22px; letter-spacing: 0.5px; }
+        .header p { margin: 5px 0 0 0; font-size: 13px; opacity: 0.9; }
+
+        /* Setup Screen */
+        #setupScreen { padding: 30px 20px; background: var(--card-bg); margin: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        #setupScreen h2 { margin-top: 0; color: var(--primary); text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text-light); }
+        input, select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fafafa; transition: border 0.3s; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); background: #fff; }
+        .btn { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn:hover { background: #ff5252; transform: translateY(-1px); }
+
+        /* Dashboard */
+        #dashboardScreen { display: none; padding: 15px; flex: 1; }
+        .date-display { text-align: center; font-weight: bold; font-size: 16px; margin-bottom: 15px; color: var(--text-light); }
+        
+        /* Summary Cards */
+        .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+        .card { background: var(--card-bg); padding: 15px; border-radius: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border); }
+        .card.main-card { grid-column: span 2; background: linear-gradient(to right, #ffffff, #fff5f5); border-left: 4px solid var(--primary); }
+        .card .title { font-size: 12px; text-transform: uppercase; color: var(--text-light); font-weight: 600; margin-bottom: 5px; }
+        .card .val { font-size: 24px; font-weight: 700; color: var(--text-dark); }
+        .card .target { font-size: 11px; color: #b2bec3; }
+        
+        .macro-val { font-size: 20px !important; }
+        .c-pro { color: var(--pro); } .c-car { color: var(--car); } .c-fat { color: var(--fat); }
+
+        /* Add Food Section */
+        .add-section { background: var(--card-bg); padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 20px; }
+        .tabs { display: flex; margin-bottom: 15px; border-bottom: 1px solid var(--border); }
+        .tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-light); }
+        .tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Logs */
+        .log-header { font-size: 16px; font-weight: bold; margin-bottom: 10px; padding-left: 5px; border-left: 3px solid var(--secondary); }
+        .log-list { list-style: none; padding: 0; margin: 0; }
+        .log-item { background: var(--card-bg); padding: 15px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.03); border: 1px solid var(--border); }
+        .log-time { font-size: 11px; color: #a4b0be; margin-bottom: 3px; }
+        .log-name { font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+        .log-macros { font-size: 11px; display: flex; gap: 8px; }
+        .log-macros span { padding: 2px 6px; border-radius: 4px; color: white; font-weight: 500; }
+        .bg-pro { background: var(--pro); } .bg-car { background: var(--car); } .bg-fat { background: var(--fat); }
+        .log-right { text-align: right; }
+        .log-cal { font-size: 16px; font-weight: bold; color: var(--primary); margin-bottom: 5px; }
+        .delete-btn { background: none; border: none; color: #ff7675; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
+        
+        .reset-profile { text-align: center; margin-top: 20px; font-size: 12px; color: var(--text-light); cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>Healthify Tracker Pro</h1>
+        <p>Smart Daily Calorie & Macro Logging</p>
+    </div>
+
+    <div id="setupScreen">
+        <h2>Set Up Your Profile</h2>
+        <p style="text-align: center; font-size: 13px; color: #636e72; margin-bottom: 20px;">We need this to calculate your exact targets.</p>
+        
+        <div class="form-group">
+            <label>Gender</label>
+            <select id="gender"><option value="male">Male</option><option value="female">Female</option></select>
+        </div>
+        <div class="form-group">
+            <label>Age (years)</label>
+            <input type="number" id="age" placeholder="e.g., 30">
+        </div>
+        <div class="form-group">
+            <label>Weight (kg)</label>
+            <input type="number" id="weight" placeholder="e.g., 80">
+        </div>
+        <div class="form-group">
+            <label>Height (cm)</label>
+            <input type="number" id="height" placeholder="e.g., 175">
+        </div>
+        <div class="form-group">
+            <label>Target Weight (kg) - For goal setting</label>
+            <input type="number" id="targetWeight" placeholder="e.g., 70">
+        </div>
+        <div class="form-group">
+            <label>Activity Level</label>
+            <select id="activity">
+                <option value="1.2">Sedentary (Desk job, little exercise)</option>
+                <option value="1.375">Lightly Active (Exercise 1-3 days/wk)</option>
+                <option value="1.55">Moderately Active (Exercise 3-5 days/wk)</option>
+                <option value="1.725">Very Active (Hard exercise 6-7 days/wk)</option>
+            </select>
+        </div>
+        <button class="btn" onclick="saveProfile()">Calculate & Start Tracking</button>
+    </div>
+
+    <div id="dashboardScreen">
+        <div class="date-display" id="currentDateDisplay">Today</div>
+
+        <div class="summary-grid">
+            <div class="card main-card">
+                <div class="title">Calories Remaining</div>
+                <div class="val" id="calRemaining">0</div>
+                <div class="target">Goal: <span id="calTarget">0</span> | Eaten: <span id="calEaten">0</span></div>
+            </div>
+            <div class="card">
+                <div class="title">Protein</div>
+                <div class="val macro-val c-pro" id="proEaten">0g</div>
+                <div class="target">Goal: <span id="proTarget">0</span>g</div>
+            </div>
+            <div class="card">
+                <div class="title">Carbs</div>
+                <div class="val macro-val c-car" id="carEaten">0g</div>
+                <div class="target">Goal: <span id="carTarget">0</span>g</div>
+            </div>
+            <div class="card main-card" style="grid-column: span 2; display: flex; justify-content: space-around; padding: 10px;">
+                <div>
+                    <div class="title">Fats</div>
+                    <div class="val macro-val c-fat" id="fatEaten" style="font-size:18px!important;">0g</div>
+                    <div class="target">Goal: <span id="fatTarget">0</span>g</div>
+                </div>
+                <div style="border-left: 1px solid #eee; padding-left: 20px;">
+                    <div class="title">Current Wt</div>
+                    <div class="val" id="displayWeight" style="font-size:18px; color:#2d3436;">0kg</div>
+                    <div class="target">Target: <span id="displayTargetWeight">0</span>kg</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-section">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('dbTab')">Search Database</div>
+                <div class="tab" onclick="switchTab('manualTab')">Manual Entry</div>
+            </div>
+
+            <div id="dbTab" class="tab-content active">
+                <select id="foodCategory" onchange="filterFoods()" style="margin-bottom: 10px;">
+                    <option value="all">All Categories</option>
+                    <option value="morning">Morning & Detox Drinks</option>
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch_veg">Lunch/Dinner (Veg)</option>
+                    <option value="lunch_nonveg">Lunch/Dinner (Non-Veg)</option>
+                    <option value="bread_rice">Breads & Rice</option>
+                    <option value="snack">Healthy Snacks</option>
+                </select>
+                <select id="foodSelect">
+                    <option value="">-- Select Food Item --</option>
+                </select>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <input type="number" id="foodServings" value="1" min="0.5" step="0.5" style="width: 80px;" placeholder="Qty">
+                    <button class="btn" style="margin-top: 0;" onclick="addFromDB()">+ Log Item</button>
+                </div>
+            </div>
+
+            <div id="manualTab" class="tab-content">
+                <input type="text" id="manName" placeholder="Food Name (e.g., Custom Salad)">
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="manCal" placeholder="Calories (kcal)">
+                    <input type="number" id="manPro" placeholder="Protein (g)">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="manCar" placeholder="Carbs (g)">
+                    <input type="number" id="manFat" placeholder="Fats (g)">
+                </div>
+                <button class="btn" onclick="addManual()">+ Log Manual Item</button>
+            </div>
+        </div>
+
+        <div class="log-header">Today's Log</div>
+        <ul class="log-list" id="logList">
+            </ul>
+        
+        <div class="reset-profile" onclick="resetProfile()">Edit Profile / Recalculate Goals</div>
+    </div>
+</div>
+
+<script>
+    // --- 100+ ITEM INDIAN FOOD DATABASE ---
+    const database = [
+        // Morning & Detox Drinks
+        { id: 1, cat: 'morning', name: 'Lukewarm Jeera Water (1 glass)', cal: 8, p: 0, c: 2, f: 0 },
+        { id: 2, cat: 'morning', name: 'Lukewarm Lemon Water (no sugar)', cal: 5, p: 0, c: 1, f: 0 },
+        { id: 3, cat: 'morning', name: 'Lemon Water with Honey (1 tbsp)', cal: 65, p: 0, c: 17, f: 0 },
+        { id: 4, cat: 'morning', name: 'Methi (Fenugreek) Seed Water', cal: 12, p: 1, c: 2, f: 0 },
+        { id: 5, cat: 'morning', name: 'Apple Cider Vinegar Water', cal: 3, p: 0, c: 0, f: 0 },
+        { id: 6, cat: 'morning', name: 'Amla Juice (unsweetened, 30ml)', cal: 15, p: 0, c: 3, f: 0 },
+        { id: 7, cat: 'morning', name: 'Aloe Vera Juice (30ml)', cal: 10, p: 0, c: 2, f: 0 },
+        { id: 8, cat: 'morning', name: 'Black Coffee (no sugar)', cal: 2, p: 0, c: 0, f: 0 },
+        { id: 9, cat: 'morning', name: 'Green Tea (1 cup)', cal: 2, p: 0, c: 0, f: 0 },
+        { id: 10, cat: 'morning', name: 'Ginger Tulsi Tea (no sugar)', cal: 5, p: 0, c: 1, f: 0 },
+
+        // Breakfast
+        { id: 11, cat: 'breakfast', name: 'Poha with Peanuts (1 medium bowl)', cal: 250, p: 5, c: 45, f: 6 },
+        { id: 12, cat: 'breakfast', name: 'Upma (1 medium bowl)', cal: 220, p: 6, c: 40, f: 5 },
+        { id: 13, cat: 'breakfast', name: 'Plain Idli (2 pcs)', cal: 120, p: 4, c: 25, f: 1 },
+        { id: 14, cat: 'breakfast', name: 'Sambar (1 small bowl)', cal: 110, p: 5, c: 15, f: 3 },
+        { id: 15, cat: 'breakfast', name: 'Plain Dosa (1 medium)', cal: 130, p: 3, c: 22, f: 3 },
+        { id: 16, cat: 'breakfast', name: 'Masala Dosa (1 medium)', cal: 350, p: 8, c: 48, f: 14 },
+        { id: 17, cat: 'breakfast', name: 'Coconut Chutney (2 tbsp)', cal: 100, p: 1, c: 3, f: 9 },
+        { id: 18, cat: 'breakfast', name: 'Moong Dal Chilla (1 pc)', cal: 120, p: 7, c: 15, f: 3 },
+        { id: 19, cat: 'breakfast', name: 'Besan Chilla (1 pc)', cal: 130, p: 6, c: 18, f: 4 },
+        { id: 20, cat: 'breakfast', name: 'Paneer Stuffed Chilla (1 pc)', cal: 190, p: 11, c: 16, f: 8 },
+        { id: 21, cat: 'breakfast', name: 'Boiled Egg (1 pc)', cal: 70, p: 6, c: 0, f: 5 },
+        { id: 22, cat: 'breakfast', name: 'Egg White (1 pc)', cal: 17, p: 4, c: 0, f: 0 },
+        { id: 23, cat: 'breakfast', name: 'Masala Omelette (2 eggs, less oil)', cal: 180, p: 13, c: 2, f: 13 },
+        { id: 24, cat: 'breakfast', name: 'Egg Bhurji (2 eggs)', cal: 200, p: 13, c: 4, f: 14 },
+        { id: 25, cat: 'breakfast', name: 'Masala Oats (1 bowl)', cal: 150, p: 5, c: 25, f: 3 },
+        { id: 26, cat: 'breakfast', name: 'Dalia / Broken Wheat (1 bowl)', cal: 170, p: 6, c: 32, f: 2 },
+        { id: 27, cat: 'breakfast', name: 'Aloo Paratha (with little butter)', cal: 250, p: 6, c: 40, f: 8 },
+        { id: 28, cat: 'breakfast', name: 'Paneer Paratha', cal: 280, p: 12, c: 38, f: 9 },
+        { id: 29, cat: 'breakfast', name: 'Curd / Dahi (1 small bowl)', cal: 100, p: 5, c: 6, f: 6 },
+        { id: 30, cat: 'breakfast', name: 'Milk (Double Toned, 1 glass)', cal: 110, p: 8, c: 12, f: 3 },
+
+        // Lunch/Dinner Veg
+        { id: 31, cat: 'lunch_veg', name: 'Yellow Dal Tadka (1 bowl)', cal: 180, p: 10, c: 25, f: 5 },
+        { id: 32, cat: 'lunch_veg', name: 'Dal Makhani (Restaurant style)', cal: 350, p: 14, c: 35, f: 18 },
+        { id: 33, cat: 'lunch_veg', name: 'Light Dal Makhani (Home style)', cal: 220, p: 12, c: 30, f: 6 },
+        { id: 34, cat: 'lunch_veg', name: 'Rajma Curry (1 bowl)', cal: 240, p: 12, c: 35, f: 6 },
+        { id: 35, cat: 'lunch_veg', name: 'Pindi Chole (1 bowl)', cal: 260, p: 11, c: 38, f: 8 },
+        { id: 36, cat: 'lunch_veg', name: 'Palak Paneer (1 bowl)', cal: 280, p: 14, c: 12, f: 20 },
+        { id: 37, cat: 'lunch_veg', name: 'Paneer Butter Masala', cal: 400, p: 15, c: 15, f: 32 },
+        { id: 38, cat: 'lunch_veg', name: 'Paneer Bhurji (1 bowl)', cal: 250, p: 16, c: 8, f: 17 },
+        { id: 39, cat: 'lunch_veg', name: 'Nenua Chana Dal ki Sabji (1 bowl)', cal: 160, p: 8, c: 20, f: 5 },
+        { id: 40, cat: 'lunch_veg', name: 'Bhindi Masala (Okra)', cal: 150, p: 3, c: 12, f: 10 },
+        { id: 41, cat: 'lunch_veg', name: 'Baingan Bharta (Mashed Eggplant)', cal: 120, p: 3, c: 15, f: 6 },
+        { id: 42, cat: 'lunch_veg', name: 'Aloo Gobi (Potato Cauliflower)', cal: 170, p: 4, c: 22, f: 8 },
+        { id: 43, cat: 'lunch_veg', name: 'Mixed Vegetable Sabji', cal: 140, p: 4, c: 15, f: 7 },
+        { id: 44, cat: 'lunch_veg', name: 'Lauki Sabji (Bottle Gourd)', cal: 80, p: 2, c: 10, f: 4 },
+        { id: 45, cat: 'lunch_veg', name: 'Soya Chunk Curry (1 bowl)', cal: 210, p: 22, c: 18, f: 6 },
+        { id: 46, cat: 'lunch_veg', name: 'Kadhi Pakora (1 bowl)', cal: 250, p: 8, c: 22, f: 14 },
+        { id: 47, cat: 'lunch_veg', name: 'Mushroom Masala', cal: 160, p: 5, c: 10, f: 11 },
+        { id: 48, cat: 'lunch_veg', name: 'Dry Jeera Aloo (Potato)', cal: 200, p: 3, c: 30, f: 8 },
+        { id: 49, cat: 'lunch_veg', name: 'Pumpkin Sabji (Kaddu)', cal: 110, p: 2, c: 15, f: 5 },
+        { id: 50, cat: 'lunch_veg', name: 'Matar Paneer', cal: 320, p: 15, c: 18, f: 22 },
+
+        // Lunch/Dinner Non-Veg
+        { id: 51, cat: 'lunch_nonveg', name: 'Homestyle Chicken Curry (150g)', cal: 280, p: 30, c: 8, f: 14 },
+        { id: 52, cat: 'lunch_nonveg', name: 'Butter Chicken (Restaurant)', cal: 450, p: 28, c: 15, f: 32 },
+        { id: 53, cat: 'lunch_nonveg', name: 'Tandoori Chicken (Half, Dry)', cal: 260, p: 35, c: 5, f: 10 },
+        { id: 54, cat: 'lunch_nonveg', name: 'Chicken Tikka (6 pcs)', cal: 220, p: 30, c: 4, f: 8 },
+        { id: 55, cat: 'lunch_nonveg', name: 'Chicken Saagwala (Spinach)', cal: 250, p: 32, c: 8, f: 10 },
+        { id: 56, cat: 'lunch_nonveg', name: 'Egg Curry (2 Eggs)', cal: 240, p: 14, c: 10, f: 16 },
+        { id: 57, cat: 'lunch_nonveg', name: 'Fish Curry (150g, Tomato base)', cal: 250, p: 25, c: 8, f: 12 },
+        { id: 58, cat: 'lunch_nonveg', name: 'Fish Fry (Shallow fried, 1 pc)', cal: 220, p: 20, c: 5, f: 13 },
+        { id: 59, cat: 'lunch_nonveg', name: 'Mutton Rogan Josh (2 pcs + gravy)', cal: 380, p: 25, c: 10, f: 26 },
+        { id: 60, cat: 'lunch_nonveg', name: 'Mutton Boti Kebab (Dry, 150g)', cal: 310, p: 28, c: 4, f: 20 },
+        { id: 61, cat: 'lunch_nonveg', name: 'Chicken Seekh Kebab (2 pcs)', cal: 180, p: 20, c: 3, f: 9 },
+        { id: 62, cat: 'lunch_nonveg', name: 'Hyderabadi Chicken Biryani (1 portion)', cal: 450, p: 25, c: 55, f: 15 },
+        { id: 63, cat: 'lunch_nonveg', name: 'Mutton Biryani (1 portion)', cal: 520, p: 26, c: 50, f: 22 },
+        { id: 64, cat: 'lunch_nonveg', name: 'Prawn Curry (1 bowl)', cal: 210, p: 22, c: 8, f: 10 },
+
+        // Breads & Rice
+        { id: 65, cat: 'bread_rice', name: 'Whole Wheat Roti / Phulka (1 pc)', cal: 85, p: 3, c: 17, f: 0.5 },
+        { id: 66, cat: 'bread_rice', name: 'Multigrain Roti (1 pc)', cal: 95, p: 4, c: 18, f: 1 },
+        { id: 67, cat: 'bread_rice', name: 'Jowar / Bajra Roti (1 pc)', cal: 100, p: 3, c: 20, f: 1 },
+        { id: 68, cat: 'bread_rice', name: 'Plain Naan (1 pc)', cal: 260, p: 8, c: 45, f: 5 },
+        { id: 69, cat: 'bread_rice', name: 'Butter Naan (1 pc)', cal: 320, p: 8, c: 45, f: 12 },
+        { id: 70, cat: 'bread_rice', name: 'White Rice (1 medium bowl, 150g cooked)', cal: 200, p: 4, c: 45, f: 0.5 },
+        { id: 71, cat: 'bread_rice', name: 'Brown Rice (1 medium bowl)', cal: 170, p: 4, c: 35, f: 1.5 },
+        { id: 72, cat: 'bread_rice', name: 'Jeera Rice (1 medium bowl)', cal: 230, p: 4, c: 45, f: 4 },
+        { id: 73, cat: 'bread_rice', name: 'Vegetable Pulao (1 bowl)', cal: 260, p: 5, c: 48, f: 5 },
+        { id: 74, cat: 'bread_rice', name: 'Vegetable Khichdi (1 bowl)', cal: 210, p: 8, c: 35, f: 4 },
+
+        // Healthy Snacks & Sides
+        { id: 75, cat: 'snack', name: 'Roasted Makhanas (Fox nuts, 1 bowl)', cal: 120, p: 3, c: 20, f: 3 },
+        { id: 76, cat: 'snack', name: 'Roasted Chana (Chickpeas, small bowl)', cal: 140, p: 7, c: 20, f: 3 },
+        { id: 77, cat: 'snack', name: 'Moong Sprouts Salad (1 bowl)', cal: 80, p: 6, c: 12, f: 1 },
+        { id: 78, cat: 'snack', name: 'Boiled Sweet Potato (1 medium)', cal: 110, p: 2, c: 26, f: 0 },
+        { id: 79, cat: 'snack', name: 'Bhel Puri (No sweet chutney)', cal: 150, p: 3, c: 28, f: 3 },
+        { id: 80, cat: 'snack', name: 'Almonds (10 pcs soaked)', cal: 70, p: 2.5, c: 2.5, f: 6 },
+        { id: 81, cat: 'snack', name: 'Walnuts (2 whole)', cal: 50, p: 1, c: 1, f: 5 },
+        { id: 82, cat: 'snack', name: 'Peanuts (roasted, small handful)', cal: 160, p: 7, c: 5
